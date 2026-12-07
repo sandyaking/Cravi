@@ -8,7 +8,7 @@ create table if not exists public.restaurants (
   name text not null,
   tagline text not null default '',
   kind text not null default 'casual' check (kind in ('coffee', 'casual', 'fine')),
-  sections text[] not null default '{}',
+  sections jsonb not null default '[]'::jsonb,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -16,13 +16,13 @@ create table if not exists public.restaurants (
 create table if not exists public.dishes (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants (id) on delete cascade,
-  key text not null,
+  code text not null,
   section text not null,
   name text not null,
   price numeric(8, 2) not null,
   description text not null default '',
   cuisine text not null default '',
-  flavors text[] not null default '{}',
+  flavors jsonb not null default '[]'::jsonb,
   spice smallint not null default 0 check (spice between 0 and 3),
   vegan boolean not null default false,
   vegetarian boolean not null default false,
@@ -31,7 +31,7 @@ create table if not exists public.dishes (
   nuts boolean not null default false,
   shellfish boolean not null default false,
   fish boolean not null default false,
-  ingredients text[] not null default '{}',
+  ingredients jsonb not null default '[]'::jsonb,
   light boolean not null default false,
   bold boolean not null default false,
   popular boolean not null default false,
@@ -41,17 +41,17 @@ create table if not exists public.dishes (
   -- A person must confirm the allergen flags before a dish is trusted.
   allergens_reviewed boolean not null default false,
   sort integer not null default 0,
-  unique (restaurant_id, key)
+  unique (restaurant_id, code)
 );
 
 -- ── Diner data (each person sees and changes only their own rows) ──
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
-  diet text[] not null default '{}',
-  dislikes text[] not null default '{}',
+  diet jsonb not null default '[]'::jsonb,
+  dislikes jsonb not null default '[]'::jsonb,
   spice smallint check (spice between 0 and 3),
-  cuisines text[] not null default '{}',
-  flavors text[] not null default '{}',
+  cuisines jsonb not null default '[]'::jsonb,
+  flavors jsonb not null default '[]'::jsonb,
   adventure smallint check (adventure between 0 and 2),
   confirmed_adult boolean not null default false,
   updated_at timestamptz not null default now()
@@ -75,7 +75,7 @@ create table if not exists public.order_items (
   recommended boolean not null default false,
   rank integer,
   stars smallint check (stars between 1 and 5),
-  tags text[] not null default '{}',
+  tags jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 

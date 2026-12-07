@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 
 type DishRow = {
   id: string;
-  key: string;
+  code: string;
   section: string;
   name: string;
   price: number | string;
@@ -32,7 +32,7 @@ type DishRow = {
 
 function toDish(r: DishRow): Dish {
   return {
-    id: r.key,
+    id: r.code,
     section: r.section,
     name: r.name,
     price: Number(r.price),
@@ -110,9 +110,9 @@ export async function saveProfile(userId: string, p: Profile, confirmedAdult?: b
 
 /** Upload one meal. Returns false if the restaurant isn't in the database (e.g. sample data only). */
 export async function uploadVisit(v: Visit): Promise<boolean> {
-  const { data: rest } = await supabase.from('restaurants').select('id, dishes(id, key)').eq('slug', v.restaurantSlug).maybeSingle();
+  const { data: rest } = await supabase.from('restaurants').select('id, dishes(id, code)').eq('slug', v.restaurantSlug).maybeSingle();
   if (!rest) return false;
-  const dishIds = new Map(((rest.dishes ?? []) as { id: string; key: string }[]).map((d) => [d.key, d.id]));
+  const dishIds = new Map(((rest.dishes ?? []) as { id: string; code: string }[]).map((d) => [d.code, d.id]));
 
   const { data: visit, error } = await supabase
     .from('visits')
@@ -150,14 +150,14 @@ type VisitRow = {
     rank: number | null;
     stars: number | null;
     tags: string[];
-    dishes: { key: string; name: string; cuisine: string; flavors: string[]; price: number | string } | null;
+    dishes: { code: string; name: string; cuisine: string; flavors: string[]; price: number | string } | null;
   }[];
 };
 
 export async function loadVisits(): Promise<Visit[]> {
   const { data, error } = await supabase
     .from('visits')
-    .select('id, client_id, visited_at, restaurants(slug, name), order_items(recommended, rank, stars, tags, dishes(key, name, cuisine, flavors, price))')
+    .select('id, client_id, visited_at, restaurants(slug, name), order_items(recommended, rank, stars, tags, dishes(code, name, cuisine, flavors, price))')
     .order('visited_at', { ascending: false })
     .limit(200);
   if (error || !data) return [];
@@ -171,7 +171,7 @@ export async function loadVisits(): Promise<Visit[]> {
       .filter((i) => i.dishes)
       .map(
         (i): LoggedItem => ({
-          dishId: i.dishes!.key,
+          dishId: i.dishes!.code,
           name: i.dishes!.name,
           cuisine: i.dishes!.cuisine,
           flavors: i.dishes!.flavors as Flavor[],
