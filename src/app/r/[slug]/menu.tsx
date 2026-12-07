@@ -70,7 +70,7 @@ export default function Menu() {
                 <View>
                   <DishSwatch tint={r.dish.tint} height={110} radius={0} />
                   <View style={styles.matchPill}>
-                    <Badge label={`${r.match}% match`} tone="solid" />
+                    <Badge label={personal ? `${r.match}% match` : 'Popular'} tone="solid" />
                   </View>
                 </View>
                 <View style={{ padding: 14, gap: 4 }}>
