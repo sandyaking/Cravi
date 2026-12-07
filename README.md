@@ -1,56 +1,42 @@
-# Welcome to your Expo app 👋
+# Cravi
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+AI-powered menu recommendations. Diners scan a table QR code, answer a 1-minute taste quiz, and get the dishes they're most likely to love. After the meal they rate what they ate, and the next picks get better.
 
-## Get started
+One codebase (Expo + React Native) runs as the QR-code web app and as the iOS and Android app.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npm run web        # opens in your browser
+npm start          # then scan the QR code with the Expo Go app on your phone
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+A restaurant's QR code points to `/r/<restaurant-slug>?table=<number>`, for example `/r/juniper-ash?table=12`.
 
-### Other setup steps
+## Where things live
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Path | What it is |
+| --- | --- |
+| `src/app/` | Screens. Every file is a route (Expo Router). |
+| `src/app/r/[slug]/` | Restaurant flow: landing, menu and picks, dish details, My order, rating |
+| `src/app/quiz.tsx` | Taste quiz |
+| `src/lib/recommend.ts` | Recommendation engine: allergy and diet rules first, then scoring |
+| `src/data/restaurants.ts` | Sample restaurants and menus (moves to the database later) |
+| `src/state/store.tsx` | App state, saved on the device |
+| `src/components/ui.tsx` | Shared buttons, chips and layout |
 
-## Learn more
+## Safety rule
 
-To learn more about developing your project with Expo, look at the following resources:
+Allergy and diet filtering is plain code in `hardConflict()`, never AI. A dish that conflicts with a diner's restrictions is never recommended.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Build status
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [x] QR landing page per restaurant
+- [x] Taste quiz and profile summary
+- [x] Ranked picks with reasons, mood filters, allergy filtering
+- [x] My order, rating, food history, learning from ratings
+- [ ] Accounts and cloud sync (Supabase)
+- [ ] AI menu parsing and ranking (Claude API)
+- [ ] Group mode
+- [ ] In-app QR scanner, then App Store and Play Store release

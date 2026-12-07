@@ -1,98 +1,81 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Button, Screen, T } from '@/components/ui';
+import { C, R } from '@/constants/theme';
+import { RESTAURANTS } from '@/data/restaurants';
+import { profileTags } from '@/data/survey';
+import { useStore } from '@/state/store';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function Home() {
+  const { profile, visits } = useStore();
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <Screen>
+      <View style={styles.wrap}>
+        <Text style={styles.brand}>Cravi</Text>
+        <Text style={[T.h1, { marginTop: 24 }]}>What should you order?</Text>
+        <Text style={[T.body, { marginTop: 8 }]}>
+          Scan the QR code on your table, or pick a restaurant below. We’ll rank the menu for your taste.
+        </Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <View style={styles.scanCard}>
+          <Text style={T.strong}>Scan a table QR code</Text>
+          <Text style={[T.small, { marginTop: 4 }]}>
+            The in-app scanner comes in the next build step. For now, a QR code opens the restaurant link directly.
+          </Text>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Text style={[T.h3, { marginTop: 28, marginBottom: 10 }]}>Restaurants</Text>
+        {RESTAURANTS.map((r) => (
+          <Pressable
+            key={r.slug}
+            accessibilityRole="link"
+            onPress={() => router.push({ pathname: '/r/[slug]', params: { slug: r.slug } })}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={T.strong}>{r.name}</Text>
+              <Text style={T.small}>{r.tagline}</Text>
+            </View>
+            <Text style={styles.chev}>›</Text>
+          </Pressable>
+        ))}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Text style={[T.h3, { marginTop: 28, marginBottom: 10 }]}>You</Text>
+        <View style={styles.youCard}>
+          <Text style={T.strong}>{profile ? 'Your taste profile' : 'No taste profile yet'}</Text>
+          <Text style={[T.small, { marginTop: 4 }]}>
+            {profile ? profileTags(profile).slice(0, 4).join(' · ') : 'Take the 1-minute quiz to get personal picks.'}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+            <Button
+              title={profile ? 'Edit profile' : 'Take the quiz'}
+              variant="secondary"
+              style={{ flex: 1 }}
+              onPress={() => router.push(profile ? '/profile' : '/quiz')}
+            />
+            <Button title={`My food (${visits.length})`} variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/history')} />
+          </View>
+        </View>
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
+  wrap: { paddingHorizontal: 24, paddingTop: 16 },
+  brand: { fontSize: 20, fontWeight: '800', color: C.accent, letterSpacing: -0.3 },
+  scanCard: { marginTop: 20, backgroundColor: C.accentTint, borderRadius: R.md, padding: 16 },
+  row: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    borderRadius: R.md,
+    padding: 16,
+    marginBottom: 10,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  chev: { fontSize: 26, color: C.muted, marginLeft: 8 },
+  youCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 16 },
 });
