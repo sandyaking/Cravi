@@ -4,21 +4,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Badge, Button, Callout, Chip, Screen, T, TopBar } from '@/components/ui';
 import { C, R } from '@/constants/theme';
-import { getRestaurant } from '@/data/restaurants';
 import type { LoggedItem } from '@/data/types';
 import { rankDishes } from '@/lib/recommend';
 import { useStore } from '@/state/store';
+import { useRestaurant } from '@/lib/use-restaurant';
 
 const QUICK_TAGS = ['Would order again', 'Too salty', 'Great value', 'Portion too small'];
 
 export default function Rate() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const store = useStore();
-  const restaurant = getRestaurant(slug);
+  const { restaurant, loading } = useRestaurant(slug);
   const [stars, setStars] = useState<Record<string, number>>({});
   const [tags, setTags] = useState<Record<string, string[]>>({});
   const [learned, setLearned] = useState<string | null>(null);
-  if (!restaurant) return <Redirect href="/" />;
+  if (!restaurant) return loading ? null : <Redirect href="/" />;
 
   if (learned) {
     return (
@@ -29,12 +29,19 @@ export default function Rate() {
           </View>
           <Text style={[T.h1, { marginTop: 24 }]}>Your picks just got smarter</Text>
           <Text style={[T.body, { marginTop: 8 }]}>{learned}</Text>
-          <View style={{ marginTop: 24 }}>
-            <Callout
-              tone="neutral"
-              title="Saved on this phone"
-              body="Accounts are the next build step. Then your ratings will follow you to any device."
-            />
+          <View style={{ marginTop: 24, gap: 12 }}>
+            {store.userId ? (
+              <Callout tone="good" title="Saved to your account" body="Your ratings follow you to any device you sign in on." />
+            ) : (
+              <>
+                <Callout tone="neutral" title="Saved on this device only" body="Create a free account to keep your taste profile and meals everywhere." />
+                <Button
+                  title="Save to an account"
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: '/sign-in', params: { next: '/history' } })}
+                />
+              </>
+            )}
           </View>
         </View>
       </Screen>

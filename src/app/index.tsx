@@ -1,14 +1,20 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Screen, T } from '@/components/ui';
 import { C, R } from '@/constants/theme';
 import { RESTAURANTS } from '@/data/restaurants';
+import { fetchRestaurantList } from '@/lib/api';
 import { profileTags } from '@/data/survey';
 import { useStore } from '@/state/store';
 
 export default function Home() {
-  const { profile, visits } = useStore();
+  const { profile, visits, userId } = useStore();
+  const [restaurants, setRestaurants] = useState(RESTAURANTS.map(({ slug, name, tagline }) => ({ slug, name, tagline })));
+  useEffect(() => {
+    fetchRestaurantList().then(setRestaurants);
+  }, []);
 
   return (
     <Screen>
@@ -27,7 +33,7 @@ export default function Home() {
         </View>
 
         <Text style={[T.h3, { marginTop: 28, marginBottom: 10 }]}>Restaurants</Text>
-        {RESTAURANTS.map((r) => (
+        {restaurants.map((r) => (
           <Pressable
             key={r.slug}
             accessibilityRole="link"
@@ -44,6 +50,14 @@ export default function Home() {
         <Text style={[T.h3, { marginTop: 28, marginBottom: 10 }]}>You</Text>
         <View style={styles.youCard}>
           <Text style={T.strong}>{profile ? 'Your taste profile' : 'No taste profile yet'}</Text>
+          {!userId ? (
+            <Button
+              title="Sign in to save it to an account"
+              variant="ghost"
+              style={{ alignItems: 'flex-start', paddingHorizontal: 0 }}
+              onPress={() => router.push({ pathname: '/sign-in', params: { next: '/' } })}
+            />
+          ) : null}
           <Text style={[T.small, { marginTop: 4 }]}>
             {profile ? profileTags(profile).slice(0, 4).join(' · ') : 'Take the 1-minute quiz to get personal picks.'}
           </Text>

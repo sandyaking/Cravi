@@ -4,8 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui';
 import { C, MAX_WIDTH } from '@/constants/theme';
-import { getRestaurant } from '@/data/restaurants';
 import { useStore } from '@/state/store';
+import { useRestaurant } from '@/lib/use-restaurant';
 
 /**
  * QR landing page: a table QR code points at /r/<slug>?table=<n>.
@@ -14,10 +14,10 @@ import { useStore } from '@/state/store';
 export default function RestaurantLanding() {
   const { slug, table } = useLocalSearchParams<{ slug: string; table?: string }>();
   const { profile, hydrated } = useStore();
-  const restaurant = getRestaurant(slug);
+  const { restaurant, loading } = useRestaurant(slug);
 
   if (!hydrated) return null;
-  if (!restaurant) return <Redirect href="/" />;
+  if (!restaurant) return loading ? null : <Redirect href="/" />;
   if (profile) return <Redirect href={{ pathname: '/r/[slug]/menu', params: { slug: restaurant.slug } }} />;
 
   const menuHref = { pathname: '/r/[slug]/menu', params: { slug: restaurant.slug } } as const;

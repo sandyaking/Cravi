@@ -5,14 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Badge, Button, Chip, DishSwatch, T } from '@/components/ui';
 import { C, MAX_WIDTH, R } from '@/constants/theme';
-import { getRestaurant } from '@/data/restaurants';
 import { MOODS, dietTags, dislikeHit, hardConflict, money, rankDishes, type Mood } from '@/lib/recommend';
 import { useStore } from '@/state/store';
+import { useRestaurant } from '@/lib/use-restaurant';
 
 export default function Menu() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const store = useStore();
-  const restaurant = getRestaurant(slug);
+  const { restaurant, loading } = useRestaurant(slug);
   const [mood, setMood] = useState<Mood | null>(null);
 
   const ranked = useMemo(
@@ -20,7 +20,7 @@ export default function Menu() {
     [restaurant, store.profile, store.history, store.hidden, mood],
   );
 
-  if (!restaurant) return <Redirect href="/" />;
+  if (!restaurant) return loading ? null : <Redirect href="/" />;
 
   const top = ranked.slice(0, 4);
   const topIds = top.map((r) => r.dish.id);

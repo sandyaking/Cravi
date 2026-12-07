@@ -23,8 +23,19 @@ A restaurant's QR code points to `/r/<restaurant-slug>?table=<number>`, for exam
 | `src/app/quiz.tsx` | Taste quiz |
 | `src/lib/recommend.ts` | Recommendation engine: allergy and diet rules first, then scoring |
 | `src/data/restaurants.ts` | Sample restaurants and menus (moves to the database later) |
-| `src/state/store.tsx` | App state, saved on the device |
+| `src/state/store.tsx` | App state: saved on the device, and synced to the account when signed in |
+| `src/lib/api.ts`, `src/lib/supabase.ts` | Database and sign-in (Supabase) |
+| `supabase/setup.sql` | Full database setup: tables, access rules, sample menus |
 | `src/components/ui.tsx` | Shared buttons, chips and layout |
+
+## Database setup (once)
+
+Paste `supabase/setup.sql` into Supabase > SQL Editor and press Run. It is safe to run again.
+To change the sample menus, edit `src/data/restaurants.ts`, then regenerate the seed:
+
+```bash
+node --experimental-strip-types scripts/make-seed.ts > supabase/seed.sql
+```
 
 ## Safety rule
 
@@ -36,7 +47,7 @@ Allergy and diet filtering is plain code in `hardConflict()`, never AI. A dish t
 - [x] Taste quiz and profile summary
 - [x] Ranked picks with reasons, mood filters, allergy filtering
 - [x] My order, rating, food history, learning from ratings
-- [ ] Accounts and cloud sync (Supabase)
+- [x] Accounts and cloud sync (Supabase): email code sign-in, 18+ confirmation, guest data moves into the account
 - [ ] AI menu parsing and ranking (Claude API)
 - [ ] Group mode
 - [ ] In-app QR scanner, then App Store and Play Store release

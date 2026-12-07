@@ -3,15 +3,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, DishSwatch, Screen, T, TopBar } from '@/components/ui';
 import { C, R } from '@/constants/theme';
-import { getRestaurant } from '@/data/restaurants';
 import { money } from '@/lib/recommend';
 import { useStore } from '@/state/store';
+import { useRestaurant } from '@/lib/use-restaurant';
 
 export default function Order() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const store = useStore();
-  const restaurant = getRestaurant(slug);
-  if (!restaurant) return <Redirect href="/" />;
+  const { restaurant, loading } = useRestaurant(slug);
+  if (!restaurant) return loading ? null : <Redirect href="/" />;
 
   const dishes = (store.trays[restaurant.slug] ?? [])
     .map((id) => restaurant.dishes.find((d) => d.id === id))

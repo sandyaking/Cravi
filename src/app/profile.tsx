@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Callout, Screen, T, TopBar } from '@/components/ui';
-import { C } from '@/constants/theme';
+import { C, R } from '@/constants/theme';
 import { profileTags } from '@/data/survey';
 import { learnFromHistory } from '@/lib/recommend';
 import { useStore } from '@/state/store';
@@ -19,9 +19,25 @@ export default function ProfileScreen() {
     .map(([f]) => f);
 
   return (
-    <Screen header={<TopBar onBack={() => router.back()} title="Your profile" />}>
+    <Screen header={<TopBar onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} title="Your profile" />}>
       <View style={styles.pad}>
-        <Text style={T.h3}>Your answers</Text>
+        <View style={styles.account}>
+          {store.userId ? (
+            <>
+              <Text style={T.strong}>Signed in</Text>
+              <Text style={[T.small, { marginBottom: 10 }]}>{store.email} · saved to your account</Text>
+              <Button title="Sign out" variant="secondary" onPress={() => store.signOut().then(() => router.replace('/'))} />
+            </>
+          ) : (
+            <>
+              <Text style={T.strong}>You’re using Cravi as a guest</Text>
+              <Text style={[T.small, { marginBottom: 10 }]}>Your profile is only on this device. Sign in to keep it everywhere.</Text>
+              <Button title="Sign in or create account" onPress={() => router.push({ pathname: '/sign-in', params: { next: '/profile' } })} />
+            </>
+          )}
+        </View>
+
+        <Text style={[T.h3, { marginTop: 12 }]}>Your answers</Text>
         <View style={styles.wrap}>
           {store.profile ? (
             profileTags(store.profile).map((t) => (
@@ -50,14 +66,15 @@ export default function ProfileScreen() {
         />
 
         <Text style={[T.h3, { marginTop: 24 }]}>Privacy</Text>
-        <Text style={T.small}>Everything is stored on this phone for now.</Text>
+        <Text style={T.small}>
+          {store.userId
+            ? 'This deletes your taste profile and food history from your account and this device.'
+            : 'This deletes your taste profile and food history from this device.'}
+        </Text>
         <Button
           title="Delete all my data"
           variant="secondary"
-          onPress={() => {
-            store.reset();
-            router.navigate('/');
-          }}
+          onPress={() => store.deleteAllData().then(() => router.replace('/'))}
         />
       </View>
     </Screen>
@@ -66,6 +83,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: 24, gap: 12 },
+  account: { backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 16 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: { backgroundColor: C.card, borderWidth: 1, borderColor: C.lineStrong, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
 });

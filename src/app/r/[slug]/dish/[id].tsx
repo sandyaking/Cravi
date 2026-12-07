@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Callout, Chip, DishSwatch, Screen, T, TopBar } from '@/components/ui';
-import { getRestaurant } from '@/data/restaurants';
 import { allergenText, dietTags, dislikeHit, hardConflict, money, rankDishes } from '@/lib/recommend';
 import { useStore } from '@/state/store';
+import { useRestaurant } from '@/lib/use-restaurant';
 
 const NOT_FOR_ME = ['Not in the mood', "Don't like an ingredient", 'Too pricey'];
 
@@ -13,9 +13,9 @@ export default function DishDetail() {
   const { slug, id } = useLocalSearchParams<{ slug: string; id: string }>();
   const store = useStore();
   const [askWhy, setAskWhy] = useState(false);
-  const restaurant = getRestaurant(slug);
+  const { restaurant, loading } = useRestaurant(slug);
   const dish = restaurant?.dishes.find((d) => d.id === id);
-  if (!restaurant || !dish) return <Redirect href="/" />;
+  if (!restaurant || !dish) return loading ? null : <Redirect href="/" />;
 
   const profile = store.profile;
   const ranked = rankDishes(restaurant, profile, store.history, { hidden: store.hidden[restaurant.slug] });

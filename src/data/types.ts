@@ -65,4 +65,6 @@ export type Visit = {
   restaurantName: string;
   date: string;
   items: LoggedItem[];
+  /** True once this meal is saved to the member's account. */
+  synced?: boolean;
 };
